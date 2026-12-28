@@ -61,7 +61,7 @@
     {{-- Modal Tambah --}}
     <div id="modalTambah" class="modal-overlay hidden">
         <div class="modal-panel max-w-lg mx-4">
-            <form method="POST" action="{{ route('super-admin.master.program.store') }}">
+            <form method="POST" action="{{ route('super-admin.master.program.store') }}" onsubmit="return validateProgramForm(this)">
                 @csrf
                 <div class="modal-header">
                     <h3 class="text-lg font-bold">Tambah Program</h3>
@@ -125,10 +125,29 @@
 
     @push('scripts')
     <script>
+        function validateProgramForm(form) {
+            const buka = form.querySelector('[name="tanggal_buka"]')?.value;
+            const tutup = form.querySelector('[name="tanggal_tutup"]')?.value;
+            if (buka && tutup && tutup < buka) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validasi Gagal!',
+                        text: 'Tanggal tutup pendaftaran harus sama atau setelah tanggal buka.',
+                        confirmButtonColor: '#d33'
+                    });
+                } else {
+                    alert('Tanggal tutup pendaftaran harus sama atau setelah tanggal buka.');
+                }
+                return false;
+            }
+            return true;
+        }
+
         function editProgram(id, nama, kode, deskripsi, buka, tutup, urutan, aktif, kunci) {
             const html = `<div id="modalEdit" class="modal-overlay">
                 <div class="modal-panel max-w-lg mx-4">
-                    <form method="POST" action="/super-admin/master/program/${id}">
+                    <form method="POST" action="/super-admin/master/program/${id}" onsubmit="return validateProgramForm(this)">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="_method" value="PUT">
                         <div class="modal-header">

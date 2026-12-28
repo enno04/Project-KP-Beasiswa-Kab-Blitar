@@ -33,3 +33,23 @@ Thumbs.db
 
 # Folder skrip sementara (development only — jangan deploy ke server)
 /scratch
+
+# File backup lokal
+*.bak
+
+# Tugas & laporan praktikum / PKN (jangan di-push ke repo)
+/Laporan PKN
+/Modul 1
+/Modul 2
+/Modul 3
+/Modul 4
+/Modul 5
+/Modul 6
+/Modul UAP
+
+# Hasil screenshot & video lokal Cypress
+/cypress/screenshots
+/cypress/videos
+
+# Halaman simulasi error 500 lokal (bukti Modul 3)
+/resources/views/errors/500.blade.php

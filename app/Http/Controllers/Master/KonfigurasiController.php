@@ -25,12 +25,26 @@ class KonfigurasiController extends Controller
 
     public function periodeStore(Request $request)
     {
+        $tahunDipilih = (int) $request->tahun;
+        $minDate = ($tahunDipilih >= 2020 && $tahunDipilih <= 2030) ? "{$tahunDipilih}-01-01" : "2020-01-01";
+
         $request->validate([
-            'tahun' => 'required|integer|min:2020|max:2040|unique:periode',
+            'tahun' => 'required|integer|min:2020|max:2030|unique:periode',
             'nama' => 'required|string|max:255',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
+            'tanggal_mulai' => "nullable|date|after_or_equal:{$minDate}|before_or_equal:2030-12-31",
+            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai|before_or_equal:2030-12-31',
             'status' => 'required|in:draft,aktif,selesai',
+        ], [
+            'tahun.required' => 'Tahun periode wajib diisi.',
+            'tahun.integer' => 'Tahun periode harus berupa angka bilangan bulat.',
+            'tahun.min' => 'Tahun periode minimal adalah 2020.',
+            'tahun.max' => 'Tahun periode maksimal adalah 2030.',
+            'tahun.unique' => 'Tahun periode ini sudah terdaftar.',
+            'nama.required' => 'Nama periode wajib diisi.',
+            'tanggal_mulai.after_or_equal' => "Tanggal mulai tidak boleh lebih awal dari tahun periode ({$tahunDipilih}) atau sebelum tahun 2020.",
+            'tanggal_mulai.before_or_equal' => 'Tanggal mulai tidak boleh melebihi tahun 2030.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'tanggal_selesai.before_or_equal' => 'Tanggal selesai tidak boleh melebihi tahun 2030.',
         ]);
         $p = Periode::create($request->only(['tahun', 'nama', 'tanggal_mulai', 'tanggal_selesai', 'status']));
         AuditLog::catat('Tambah Periode', "Periode: {$p->nama}", Periode::class, $p->id, null, $p->only(['tahun', 'nama', 'status', 'tanggal_mulai', 'tanggal_selesai']));
@@ -39,10 +53,26 @@ class KonfigurasiController extends Controller
 
     public function periodeUpdate(Request $request, $id)
     {
+        $tahunDipilih = (int) $request->tahun;
+        $minDate = ($tahunDipilih >= 2020 && $tahunDipilih <= 2030) ? "{$tahunDipilih}-01-01" : "2020-01-01";
+
         $request->validate([
-            'tahun' => 'required|integer|unique:periode,tahun,' . $id,
+            'tahun' => 'required|integer|min:2020|max:2030|unique:periode,tahun,' . $id,
             'nama' => 'required|string|max:255',
+            'tanggal_mulai' => "nullable|date|after_or_equal:{$minDate}|before_or_equal:2030-12-31",
+            'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai|before_or_equal:2030-12-31',
             'status' => 'required|in:draft,aktif,selesai',
+        ], [
+            'tahun.required' => 'Tahun periode wajib diisi.',
+            'tahun.integer' => 'Tahun periode harus berupa angka bilangan bulat.',
+            'tahun.min' => 'Tahun periode minimal adalah 2020.',
+            'tahun.max' => 'Tahun periode maksimal adalah 2030.',
+            'tahun.unique' => 'Tahun periode ini sudah terdaftar.',
+            'nama.required' => 'Nama periode wajib diisi.',
+            'tanggal_mulai.after_or_equal' => "Tanggal mulai tidak boleh lebih awal dari tahun periode ({$tahunDipilih}) atau sebelum tahun 2020.",
+            'tanggal_mulai.before_or_equal' => 'Tanggal mulai tidak boleh melebihi tahun 2030.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'tanggal_selesai.before_or_equal' => 'Tanggal selesai tidak boleh melebihi tahun 2030.',
         ]);
         $p = Periode::findOrFail($id);
         $dataLama = $p->only(['tahun', 'nama', 'status', 'tanggal_mulai', 'tanggal_selesai']);
@@ -90,7 +120,8 @@ class KonfigurasiController extends Controller
             'urutan' => 'required|integer|min:1',
             'aktif' => 'required|boolean',
         ], [
-            'kode.unique' => 'Kode program ini sudah digunakan. Silakan gunakan kode lain.'
+            'kode.unique' => 'Kode program ini sudah digunakan. Silakan gunakan kode lain.',
+            'tanggal_tutup.after_or_equal' => 'Tanggal tutup pendaftaran harus sama atau setelah tanggal buka.',
         ]);
         $isSdss = strtolower($request->kode) === 'sdss';
         $request->merge([
@@ -136,7 +167,8 @@ class KonfigurasiController extends Controller
             'tanggal_tutup' => 'required|date|after_or_equal:tanggal_buka',
             'urutan' => 'required|integer|min:1',
         ], [
-            'kode.unique' => 'Kode program ini sudah digunakan. Silakan gunakan kode lain.'
+            'kode.unique' => 'Kode program ini sudah digunakan. Silakan gunakan kode lain.',
+            'tanggal_tutup.after_or_equal' => 'Tanggal tutup pendaftaran harus sama atau setelah tanggal buka.',
         ]);
 
         $request->merge([

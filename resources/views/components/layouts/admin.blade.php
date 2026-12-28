@@ -295,11 +295,21 @@
 
     {{-- ═══ MAIN CONTENT ═══ --}}
     <main class="pt-16 lg:pl-[264px] min-h-screen">
-        {{-- Flash Messages (SweetAlert2) --}}
-        @if(session('success') || session('error') || session('info') || session('warning'))
-            @push('scripts')
+        {{-- Flash Messages & Validation Errors (SweetAlert2) --}}
+        @if(session('success') || session('error') || session('info') || session('warning') || $errors->any())
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
+                    @if($errors->any())
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validasi Gagal!',
+                            html: `{!! implode('<br>', $errors->all()) !!}`,
+                            confirmButtonColor: '#EF4444',
+                            customClass: {
+                                confirmButton: 'btn btn-primary'
+                            }
+                        });
+                    @endif
                     @if(session('success'))
                         Swal.fire({
                             icon: 'success',
@@ -346,7 +356,6 @@
                     @endif
                 });
             </script>
-            @endpush
         @endif
 
         @if($errors->any())
